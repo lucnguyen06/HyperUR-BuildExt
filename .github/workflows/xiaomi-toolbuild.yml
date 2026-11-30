@@ -22,28 +22,6 @@ on:
         required: false
         type: boolean
         default: true
-      build_mode:
-        description: 'What to deliver: flash package, OTA package for NT Manager, or both'
-        required: false
-        type: choice
-        options:
-          - both
-          - fastboot
-          - ota
-        default: both
-      ota_lk:
-        description: 'Include the lk (bootloader) partition in the OTA package'
-        required: false
-        type: boolean
-        default: false
-      ota_scope:
-        description: 'OTA package scope: full (all partitions) or update (super partitions only)'
-        required: false
-        type: choice
-        options:
-          - full
-          - update
-        default: full
 
 jobs:
   Initialize:
@@ -53,9 +31,6 @@ jobs:
       TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID }}
       INSTALL_MODS: ${{ inputs.install_mods }}
       INSTALL_TOOLBOX: ${{ inputs.install_toolbox }}
-      BUILD_MODE: ${{ inputs.build_mode }}
-      OTA_INCLUDE_LK: ${{ inputs.ota_lk }}
-      OTA_SCOPE: ${{ inputs.ota_scope }}
     steps:
       - name: Maximize build space
         uses: easimon/maximize-build-space@master
@@ -128,8 +103,6 @@ jobs:
         working-directory: toolbuild
         env:
           INPUT_URL: ${{ inputs.input_url }}
-          # Optional: OTA signing identity from secrets instead of bin/ota/keys
-          OTA_CERTIFICATE: ${{ secrets.OTA_CERTIFICATE }}
         run: |
           set -e
           set -o pipefail
@@ -138,9 +111,6 @@ jobs:
 
       - name: Pack ROM
         working-directory: toolbuild
-        env:
-          OTA_PRIVATE_KEY: ${{ secrets.OTA_PRIVATE_KEY }}
-          OTA_CERTIFICATE: ${{ secrets.OTA_CERTIFICATE }}
         run: |
           set -e
           set -o pipefail
@@ -167,9 +137,6 @@ jobs:
 
       - name: Upload ROM to cloud
         working-directory: toolbuild
-        env:
-          NTAPI_URL: ${{ secrets.NTAPI_URL }}
-          OTA_BUILD_SECRET: ${{ secrets.OTA_BUILD_SECRET }}
         run: |
           set -e
           set -o pipefail
@@ -224,8 +191,8 @@ jobs:
           download="$(link gdrive_link.txt)"
           [ -n "$download" ] || download="$(link download_link.txt)"
           jq -n --arg runId "$RUN_ID" --arg status "$JOB_STATUS" --arg romUrl "$INPUT_URL" \
-            --arg downloadUrl "$download" --arg otaUrl "$(link gdrive_ota_link.txt)" \
-            '{runId: ($runId | tonumber), status: $status, romUrl: $romUrl, downloadUrl: $downloadUrl, otaUrl: $otaUrl}' \
+            --arg downloadUrl "$download" \
+            '{runId: ($runId | tonumber), status: $status, romUrl: $romUrl, downloadUrl: $downloadUrl}' \
             | curl -sS -m 30 --retry 3 -X POST "${NTAPI_URL%/}/api/toolbox/build" \
                 -H "Authorization: Bearer $OTA_BUILD_SECRET" -H "content-type: application/json" \
                 --data-binary @- || echo "NT API did not accept the build result"
