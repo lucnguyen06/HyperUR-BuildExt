@@ -53,7 +53,7 @@ jobs:
       - name: Clone private toolbuild source
         uses: actions/checkout@v4
         with:
-          repository: lucnguyen06/nothingsvn_xiaomi-toolbuild
+          repository: lucnguyen06/Ur_xiaomi-toolbuild
           token: ${{ secrets.GH_TOKEN }}
           path: toolbuild
           lfs: true
