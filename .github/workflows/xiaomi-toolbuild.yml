@@ -24,6 +24,11 @@ on:
         required: false
         type: boolean
         default: true
+      notify_discussion:
+        description: 'Post Rich Message release card to HyperUR - Discussion after Drive upload'
+        required: false
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -38,6 +43,9 @@ jobs:
     env:
       TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
       TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID }}
+      TELEGRAM_DISCUSSION_CHAT_ID: ${{ secrets.TELEGRAM_DISCUSSION_CHAT_ID }}
+      TELEGRAM_DISCUSSION_THREAD_ID: ${{ secrets.TELEGRAM_DISCUSSION_THREAD_ID }}
+      NOTIFY_DISCUSSION: ${{ inputs.notify_discussion }}
       BUILD_PREFIX: xiaomi
       INPUT_URL: ${{ inputs.input_url }}
       BUILDER_NAME: ${{ inputs.builder_name }}
