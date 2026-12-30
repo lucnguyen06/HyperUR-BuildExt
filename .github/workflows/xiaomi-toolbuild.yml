@@ -24,11 +24,6 @@ on:
         required: false
         type: boolean
         default: true
-      minimal_framework:
-        description: 'Minimal framework (CorePatch signature bypass only; disable all other framework mods)'
-        required: false
-        type: boolean
-        default: false
       notify_discussion:
         description: 'Post Rich Message release card to HyperUR - Discussion after Drive upload'
         required: false
@@ -57,7 +52,6 @@ jobs:
       BUILDER_ID: ${{ inputs.builder_id }}
       INSTALL_MODS: ${{ inputs.install_mods }}
       INSTALL_TOOLBOX: ${{ inputs.install_toolbox }}
-      MINIMAL_FRAMEWORK: ${{ inputs.minimal_framework }}
     steps:
       - name: Maximize build space
         uses: easimon/maximize-build-space@master
